@@ -1,20 +1,11 @@
 import { createAudioMixer } from "./audio";
-import { createCompositor } from "./compositor";
-import { CancelledError, Session, stopTracks, withTimeout } from "./session";
-import { createSink, getFreeSpace } from "./storage";
-import type {
-  RecorderSnapshot,
-  RecordingOptions,
-  ActiveRecording,
-  CompositorOptions,
-  Compositor,
-  RecordingSink,
-} from "./types";
-import { fixWebmDuration } from "./webm";
 import {
-  createWorkerCompositor,
-  isWorkerCompositorSupported,
-} from "./workerCompositor";
+  CameraLayout,
+  type Compositor,
+  type CompositorOptions,
+  ActiveRecording,
+} from "./types";
+import { createCompositor } from "./compositor";
 import {
   CHUNK_MS,
   TICK_MS,
@@ -23,7 +14,20 @@ import {
   USE_WORKER_MIXER,
   FALLBACK_MIME_TYPES,
   INITIAL_SNAPSHOT,
+  DEFAULT_CAMERA_LAYOUT,
 } from "./constants";
+import { CancelledError, Session, stopTracks, withTimeout } from "./session";
+import { createSink, getFreeSpace } from "./storage";
+import type {
+  RecorderSnapshot,
+  RecordingOptions,
+  RecordingSink,
+} from "./types";
+import { fixWebmDuration } from "./webm";
+import {
+  createWorkerCompositor,
+  isWorkerCompositorSupported,
+} from "./workerCompositor";
 
 const elapsed = (active: ActiveRecording) =>
   (active.pausedAt ?? performance.now()) -
@@ -45,7 +49,6 @@ function requestScreen(options: RecordingOptions) {
       ...(options.maxHeight ? { height: { max: options.maxHeight } } : {}),
     },
     audio: options.systemAudio,
-    // (TypeScript version or Browsers) knows yet
     selfBrowserSurface: "exclude",
     surfaceSwitching: "include",
     systemAudio: options.systemAudio ? "include" : "exclude",
@@ -85,6 +88,8 @@ export class RecordingEngine {
   private active: ActiveRecording | null = null;
   private stopTask: Promise<void> | null = null;
   private resultSink: RecordingSink | null = null;
+  private cameraLayout = DEFAULT_CAMERA_LAYOUT;
+  private preview: MediaStream | null = null;
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -94,6 +99,13 @@ export class RecordingEngine {
   };
 
   getSnapshot = () => this.snapshot;
+
+  getPreview = () => this.preview;
+
+  setCameraLayout = (layout: CameraLayout) => {
+    this.cameraLayout = layout;
+    this.active?.compositor?.setLayout(layout);
+  };
 
   private update(patch: Partial<RecorderSnapshot>) {
     this.snapshot = { ...this.snapshot, ...patch };
@@ -105,7 +117,6 @@ export class RecordingEngine {
     this.update({ warnings: [...this.snapshot.warnings, message] });
   }
 
-  /** Must be called directly from a click handler. */
   start = async (options: RecordingOptions): Promise<void> => {
     if (!["idle", "finished", "error"].includes(this.snapshot.phase)) return;
 
@@ -185,7 +196,11 @@ export class RecordingEngine {
           session,
           screenTrack,
           camera.getVideoTracks()[0],
-          options,
+          {
+            frameRate: options.frameRate,
+            maxHeight: options.maxHeight,
+            layout: this.cameraLayout,
+          },
         );
         compositor = cameraCompositor;
         video = cameraCompositor.track;
@@ -264,6 +279,8 @@ export class RecordingEngine {
       };
       active.timer = setInterval(() => this.tick(active), TICK_MS);
       this.active = active;
+      compositor?.setLayout(this.cameraLayout);
+      this.preview = compositor ? new MediaStream([video]) : null;
       this.update({ phase: "recording" });
     } catch (error) {
       session.close();
@@ -417,6 +434,7 @@ export class RecordingEngine {
   private async finish(active: ActiveRecording) {
     const durationMs = elapsed(active);
     clearInterval(active.timer);
+    this.preview = null;
     this.update({ phase: "stopping", durationMs });
 
     try {

@@ -1,6 +1,6 @@
+import type { Compositor, CompositorOptions } from "./types";
 import { drawFrame, even } from "./drawFrame";
 import { withTimeout } from "./session";
-import { CompositorOptions, Compositor } from "./types";
 
 function createVideo(track: MediaStreamTrack) {
   const video = document.createElement("video");
@@ -10,11 +10,10 @@ function createVideo(track: MediaStreamTrack) {
   return video;
 }
 
-/** Main-thread fallback for browsers without worker video processing. */
 export function createCompositor(
   screen: MediaStreamTrack,
   camera: MediaStreamTrack,
-  { frameRate, maxHeight }: CompositorOptions,
+  { frameRate, maxHeight, layout: initialLayout }: CompositorOptions,
 ): Compositor {
   const screenVideo = createVideo(screen);
   const cameraVideo = createVideo(camera);
@@ -26,6 +25,8 @@ export function createCompositor(
   let fallback: ReturnType<typeof setInterval> | undefined;
   let output: MediaStreamTrack | null = null;
   let lastDraw = 0;
+  let layout = initialLayout;
+  let isPaused = false;
   let disposed = false;
 
   const draw = () => {
@@ -48,6 +49,7 @@ export function createCompositor(
       camera.readyState === "live" && cw && ch
         ? { image: cameraVideo, width: cw, height: ch }
         : null,
+      layout,
     );
   };
 
@@ -58,6 +60,7 @@ export function createCompositor(
   };
 
   const setPaused = (paused: boolean) => {
+    isPaused = paused;
     if (ticker) ticker.postMessage(paused ? 0 : interval);
     else {
       clearInterval(fallback);
@@ -106,6 +109,13 @@ export function createCompositor(
       return output;
     },
     setPaused,
+    setLayout(next) {
+      layout = next;
+      if (isPaused) {
+        lastDraw = 0;
+        draw();
+      }
+    },
     dispose() {
       disposed = true;
       ticker?.terminate();
