@@ -172,10 +172,10 @@ export const recorderTools = {
     },
   ],
 
-  lastUpdated: "26 November 2026",
+  lastUpdated: "01 December 2026",
 
   openSource: true,
-  underConstruction: true,
+  underConstruction: false,
 
   contributors: [
     {
