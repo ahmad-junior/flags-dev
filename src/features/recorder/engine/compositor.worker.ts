@@ -1,25 +1,11 @@
-// Mixes screen and camera frames completely off the main thread.
+import type {
+  CameraLayout,
+  CompositorRequest,
+  CompositorResponse,
+  Start,
+} from "./types";
 import { drawFrame, even } from "./drawFrame";
 
-export type CompositorRequest =
-  | {
-      type: "start";
-      screen: ReadableStream<VideoFrame>;
-      camera: ReadableStream<VideoFrame>;
-      output: WritableStream<VideoFrame>;
-      frameRate: number;
-      maxHeight?: number;
-    }
-  | { type: "pause"; paused: boolean }
-  | { type: "stop" };
-
-export type CompositorResponse =
-  | { type: "ready" }
-  | { type: "failed"; message: string };
-
-type Start = Extract<CompositorRequest, { type: "start" }>;
-
-// Only the newest frame of each source is kept, so memory cannot grow
 let screenFrame: VideoFrame | null = null;
 let cameraFrame: VideoFrame | null = null;
 let context: OffscreenCanvasRenderingContext2D | null = null;
@@ -28,6 +14,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let interval = 1000 / 30;
 let running = true;
 let paused = false;
+let layout: CameraLayout;
 const readers: ReadableStreamDefaultReader<VideoFrame>[] = [];
 
 const reply = (message: CompositorResponse) => self.postMessage(message);
@@ -58,6 +45,7 @@ function render() {
         width: cameraFrame.displayWidth,
         height: cameraFrame.displayHeight,
       },
+      layout,
     );
 
     const frame = new VideoFrame(context.canvas, {
@@ -92,7 +80,9 @@ async function read(
   }
 }
 
-function begin({ screen, camera, output, frameRate, maxHeight }: Start) {
+function begin(options: Start) {
+  const { screen, camera, output, frameRate, maxHeight } = options;
+  layout = options.layout;
   interval = 1000 / frameRate;
   writer = output.getWriter();
 
@@ -121,7 +111,6 @@ function begin({ screen, camera, output, frameRate, maxHeight }: Start) {
     cameraFrame = frame;
   })
     .then(() => {
-      // Camera unplugged: remove it from the picture
       cameraFrame?.close();
       cameraFrame = null;
     })
@@ -142,7 +131,10 @@ function stop() {
 self.onmessage = ({ data }: MessageEvent<CompositorRequest>) => {
   try {
     if (data.type === "start") begin(data);
-    else if (data.type === "pause") {
+    else if (data.type === "layout") {
+      layout = data.layout;
+      if (paused) render();
+    } else if (data.type === "pause") {
       paused = data.paused;
       schedule();
     } else stop();
