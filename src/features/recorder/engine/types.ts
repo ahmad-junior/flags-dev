@@ -56,12 +56,39 @@ export interface CompositorOptions {
   maxHeight?: number;
 }
 
+export interface CompositorOptions {
+  frameRate: number;
+  maxHeight?: number;
+  layout: CameraLayout;
+}
+
 export interface Compositor {
   ready: Promise<void>;
   readonly track: MediaStreamTrack;
   setPaused(paused: boolean): void;
+  setLayout(layout: CameraLayout): void;
   dispose(): void;
 }
+
+export type CompositorRequest =
+  | {
+      type: "start";
+      screen: ReadableStream<VideoFrame>;
+      camera: ReadableStream<VideoFrame>;
+      output: WritableStream<VideoFrame>;
+      frameRate: number;
+      maxHeight?: number;
+      layout: CameraLayout;
+    }
+  | { type: "layout"; layout: CameraLayout }
+  | { type: "pause"; paused: boolean }
+  | { type: "stop" };
+
+export type CompositorResponse =
+  | { type: "ready" }
+  | { type: "failed"; message: string };
+
+export type Start = Extract<CompositorRequest, { type: "start" }>;
 
 export interface Picture {
   image: CanvasImageSource;
@@ -114,4 +141,22 @@ export type StorageResponse =
 export interface Preview {
   thumbnail: string | null;
   durationMs: number;
+}
+
+export interface InsertableStreams {
+  MediaStreamTrackProcessor?: new (init: {
+    track: MediaStreamTrack;
+    maxBufferSize?: number;
+  }) => { readable: ReadableStream<VideoFrame> };
+  MediaStreamTrackGenerator?: new (init: {
+    kind: "video";
+  }) => MediaStreamTrack & { writable: WritableStream<VideoFrame> };
+}
+
+// Camera layout
+export interface CameraLayout {
+  x: number;
+  y: number;
+  size: number;
+  shape: "rounded" | "circle";
 }

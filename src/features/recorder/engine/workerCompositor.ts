@@ -1,19 +1,11 @@
-import type { Compositor, CompositorOptions } from "./types";
 import type {
+  Compositor,
+  CompositorOptions,
   CompositorRequest,
   CompositorResponse,
-} from "./compositor.worker";
+  InsertableStreams,
+} from "./types";
 import { withTimeout } from "./session";
-
-interface InsertableStreams {
-  MediaStreamTrackProcessor?: new (init: {
-    track: MediaStreamTrack;
-    maxBufferSize?: number;
-  }) => { readable: ReadableStream<VideoFrame> };
-  MediaStreamTrackGenerator?: new (init: {
-    kind: "video";
-  }) => MediaStreamTrack & { writable: WritableStream<VideoFrame> };
-}
 
 const api = () => globalThis as unknown as InsertableStreams;
 
@@ -28,7 +20,7 @@ export function isWorkerCompositorSupported() {
 export function createWorkerCompositor(
   screen: MediaStreamTrack,
   camera: MediaStreamTrack,
-  { frameRate, maxHeight }: CompositorOptions,
+  { frameRate, maxHeight, layout }: CompositorOptions,
   onError: (message: string) => void,
 ): Compositor {
   const Processor = api().MediaStreamTrackProcessor!;
@@ -73,6 +65,7 @@ export function createWorkerCompositor(
           output: output.writable,
           frameRate,
           maxHeight,
+          layout,
         },
         [
           source.readable,
@@ -89,6 +82,7 @@ export function createWorkerCompositor(
       return output;
     },
     setPaused: (paused) => send({ type: "pause", paused }),
+    setLayout: (next) => send({ type: "layout", layout: next }),
     dispose() {
       if (disposed) return;
       disposed = true;

@@ -1,4 +1,4 @@
-import { RecorderSnapshot } from "./types";
+import { RecorderSnapshot, CameraLayout } from "./types";
 
 export const CHUNK_MS = 1000;
 export const TICK_MS = 500;
@@ -19,6 +19,9 @@ export const HEAD_BYTES = 64 * 1024;
 export const MAX_TAIL_BYTES = 64 * 1024 * 1024;
 export const EXTENSION = /\.(webm|mp4)$/i;
 
+export const MIN_CAMERA_SIZE = 0.15;
+export const MAX_CAMERA_SIZE = 0.4;
+
 export const FLUSH_INTERVAL_MS = 5000;
 
 export const INITIAL_SNAPSHOT: RecorderSnapshot = {
@@ -28,4 +31,11 @@ export const INITIAL_SNAPSHOT: RecorderSnapshot = {
   warnings: [],
   error: null,
   result: null,
+};
+
+export const DEFAULT_CAMERA_LAYOUT: CameraLayout = {
+  x: 1,
+  y: 1,
+  size: 0.2,
+  shape: "rounded",
 };
