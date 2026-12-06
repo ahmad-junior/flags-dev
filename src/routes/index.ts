@@ -17,6 +17,7 @@ export const PUBLIC_PATHS = {
   docs: "/docs",
   blog: "/blog",
   founder: "/legal/founder-message",
+  offline: "/legal/offline",
 
   // Docs PDF Tools
   pdfHowToMerge: "/docs/pdf/how-to-merge-pdfs",
