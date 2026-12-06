@@ -24,7 +24,7 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col-reverse items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm text-slate-500 md:flex-row">
           <p>
-            © {new Date().getFullYear()}{" "}
+            © 2026 - {new Date().getFullYear()}{" "}
             <Link
               href={STATIC_PATHS.home}
               className="font-bold transition-colors text-slate-700 hover:text-slate-900"
