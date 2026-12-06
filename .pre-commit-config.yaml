@@ -16,15 +16,15 @@ repos:
       - id: prettier
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.47.0
+    rev: v0.50.1
     hooks:
-      - id: markdownlint
-        args: ["--fix"]
+      - id: markdownlint-fix
+        language_version: lts
 
   - repo: https://github.com/JangasCodingplace/commit-prefix-pre-commit
     rev: v0.0.3-beta
@@ -33,7 +33,7 @@ repos:
         stages: [commit-msg]
 
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
+    rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
