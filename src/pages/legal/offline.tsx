@@ -14,12 +14,23 @@ import {
   Activity,
   ShieldCheck,
 } from "lucide-react";
+import { STATIC_PATHS } from "@/routes";
 
 type ConnectionStatus = "checking" | "unavailable" | "restored";
 
+const OFFLINE_ROUTE = STATIC_PATHS.offline;
 const CHECK_INTERVAL_MS = 3 * 60 * 1000;
 const CHECK_INTERVAL_SECONDS = CHECK_INTERVAL_MS / 1000;
 const REQUEST_TIMEOUT_MS = 8000;
+const RELOAD_DELAY_MS = 1500;
+
+function getReturnTarget() {
+  const { pathname, search } = window.location;
+
+  if (pathname === OFFLINE_ROUTE) return "/";
+
+  return `${pathname}${search}`;
+}
 
 export default function OfflinePage() {
   const [status, setStatus] = useState<ConnectionStatus>("unavailable");
@@ -57,13 +68,14 @@ export default function OfflinePage() {
     }
 
     try {
-      const response = await fetch("/", {
+      const target = getReturnTarget();
+      const response = await fetch(target, {
         method: "HEAD",
         cache: "no-store",
         signal: controller.signal,
       });
 
-      if (!response.ok) {
+      if (response.status >= 500) {
         throw new Error("FlagsDev is still unavailable.");
       }
 
@@ -78,8 +90,8 @@ export default function OfflinePage() {
       }
 
       reloadTimer.current = setTimeout(() => {
-        window.location.replace("/");
-      }, 3000);
+        window.location.replace(target);
+      }, RELOAD_DELAY_MS);
     } catch {
       if (isMountedRef.current && !isRestoredRef.current) {
         setStatus("unavailable");
@@ -258,7 +270,7 @@ export default function OfflinePage() {
 
                 <p className="mx-auto mt-3 max-w-[390px] text-sm leading-7 text-slate-500 sm:text-[15px]">
                   {isRestored
-                    ? "Your connection is working we're redirecting you to the homepage in a few seconds."
+                    ? "Your connection is working. We're reloading the page for you."
                     : "We couldn't establish a connection to our website. This may be caused by your internet connection or a temporary infrastructure issue."}
                 </p>
               </div>
