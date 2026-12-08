@@ -51,12 +51,12 @@ export default function Page() {
           <div className="mb-10">
             <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <div>
-                <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+                <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
                   Privacy &{" "}
                   <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
                     Security Tools
                   </span>
-                </h1>
+                </h2>
 
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
                   Powerful privacy and security utilities for hashing, encoding,
