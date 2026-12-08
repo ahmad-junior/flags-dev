@@ -1,10 +1,8 @@
-import { STATIC_PATHS } from "@/routes";
-
 const CACHE_VERSION = "flagsdev-cache-v1";
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 
-const OFFLINE_URL = STATIC_PATHS.offline;
+const OFFLINE_URL = "/legal/offline";
 const PRECACHE_URLS = ["/favicon.ico"];
 const STATIC_PREFIXES = ["/_next/static/", "/images/", "/fonts/"];
 
