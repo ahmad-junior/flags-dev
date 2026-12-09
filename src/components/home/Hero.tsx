@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import {
   ArrowRight,
   LockKeyhole,
@@ -35,48 +34,7 @@ const features = [
   },
 ];
 
-const typingWords = [
-  "Your files stay on your device.",
-  "Nothing gets uploaded.",
-  "No account is required.",
-  "No tracking or analytics.",
-];
-
 export default function Hero() {
-  const [wordIndex, setWordIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentWord = typingWords[wordIndex];
-    let delay = isDeleting ? 30 : 55;
-
-    if (!isDeleting && displayText === currentWord) {
-      delay = 2000;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (!isDeleting) {
-        const nextText = currentWord.slice(0, displayText.length + 1);
-        setDisplayText(nextText);
-
-        if (nextText === currentWord) {
-          setIsDeleting(true);
-        }
-      } else {
-        const nextText = currentWord.slice(0, displayText.length - 1);
-        setDisplayText(nextText);
-
-        if (nextText === "") {
-          setIsDeleting(false);
-          setWordIndex((current) => (current + 1) % typingWords.length);
-        }
-      }
-    }, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [displayText, isDeleting, wordIndex]);
-
   return (
     <section className="relative isolate overflow-hidden border-b border-slate-200/70 bg-[#fbfcfe] text-slate-900 min-h-[100dvh] flex flex-col items-center justify-center">
       {/* Background Gradients & Mesh Grid */}
@@ -116,12 +74,9 @@ export default function Hero() {
             Powerful everyday tools, built to work directly in your browser.
             <span className="hidden sm:inline">
               {" "}
-              No uploads, no accounts, and no unnecessary tracking.
+              No file uploads and no accounts.
             </span>
-            <span className="sm:hidden">
-              {" "}
-              No uploads. No accounts. No tracking.
-            </span>
+            <span className="sm:hidden"> No uploads. No accounts.</span>
           </p>
         </div>
 
@@ -129,7 +84,7 @@ export default function Hero() {
           <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-blue-500/20 via-indigo-500/20 to-emerald-500/20 opacity-70 blur-xl" />
 
           <div className="relative w-full">
-            <FancyTerminalCard displayText={displayText} />
+            <FancyTerminalCard />
           </div>
         </div>
 
