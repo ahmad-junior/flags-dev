@@ -27,14 +27,14 @@ const PHRASES = [
   "Open source. Read the code.",
 ];
 
-const COMING_SOON_TOOLS = new Set(["converter"]);
+const COMING_SOON_TOOl = new Set(["converter"]);
 
 const CATEGORIES = tools.map((tool) => ({
   name: tool.category,
   slug: tool.slug,
   href: `${PUBLIC_PATHS.tools}/${tool.slug}`,
   icon: tool.icon,
-  soon: COMING_SOON_TOOLS.has(tool.slug),
+  soon: COMING_SOON_TOOl.has(tool.slug),
 }));
 
 const TARGETS: Record<string, string> = {
@@ -208,7 +208,7 @@ function Prompt() {
         return reply(Object.keys(TARGETS).join("  "));
       case "privacy":
         return reply(
-          "Files are processed in your browser. The site itself uses analytics and ads: see flagsdev privacy page.",
+          "Files are processed in your browser. The site itself uses analytics and ads: see /legal/privacy",
         );
       case "clear":
         return setLog(null);
@@ -248,7 +248,10 @@ function Prompt() {
 
   return (
     <div className="rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-xs focus-within:border-emerald-400/50">
-      <div aria-live="polite" className="mb-2 h-16 overflow-y-auto leading-5">
+      <div
+        aria-live="polite"
+        className="mb-2 min-h-16 overflow-hidden leading-5"
+      >
         {log ? (
           <>
             <p className="text-slate-500">$ {log.cmd}</p>
@@ -288,7 +291,7 @@ function Prompt() {
   );
 }
 
-export default function FancyTerminalCard() {
+export default function FancyTerminalCard({ showCredit = true }) {
   return (
     <div
       className={`relative w-full overflow-hidden rounded-2xl border border-slate-700/60 bg-[#0b1120] text-left text-slate-300 shadow-[0_30px_70px_-30px_rgba(15,23,42,0.65)] ${MONO}`}
@@ -320,8 +323,6 @@ export default function FancyTerminalCard() {
       </div>
 
       <div className="space-y-3 p-4 sm:px-6">
-        <Prompt />
-
         <ul className="grid grid-cols-2 gap-2">
           {CATEGORIES.map(({ name, href, icon: Icon, soon }) => (
             <li key={href} className="min-w-0">
@@ -352,15 +353,19 @@ export default function FancyTerminalCard() {
           ))}
         </ul>
 
+        <Prompt />
+
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-          <ExternalLinkModal
-            href="https://github.com/ahmad-junior"
-            siteName="Muhammad Ahmad's GitHub profile"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            {"//"} Made with ❤️ by Muhammad Ahmad
-            <ArrowUpRight size={12} aria-hidden="true" />
-          </ExternalLinkModal>
+          {showCredit && (
+            <ExternalLinkModal
+              href="https://github.com/ahmad-junior"
+              siteName="Muhammad Ahmad's GitHub profile"
+              className="inline-flex items-center gap-1 text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            >
+              Made with ❤️ by Muhammad Ahmad
+              <ArrowUpRight size={12} aria-hidden="true" />
+            </ExternalLinkModal>
+          )}
         </div>
       </div>
     </div>
