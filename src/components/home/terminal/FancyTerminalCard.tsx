@@ -27,14 +27,14 @@ const PHRASES = [
   "Open source. Read the code.",
 ];
 
-const COMING_SOON_TOOl = new Set(["converter"]);
+const COMING_SOON_TOOLS = new Set(["converter"]);
 
 const CATEGORIES = tools.map((tool) => ({
   name: tool.category,
   slug: tool.slug,
   href: `${PUBLIC_PATHS.tools}/${tool.slug}`,
   icon: tool.icon,
-  soon: COMING_SOON_TOOl.has(tool.slug),
+  soon: COMING_SOON_TOOLS.has(tool.slug),
 }));
 
 const TARGETS: Record<string, string> = {
@@ -140,7 +140,6 @@ function MatrixRain() {
     });
     resize.observe(canvas);
 
-    // Stop drawing once the card is scrolled out of view
     const view = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
     });
@@ -208,7 +207,7 @@ function Prompt() {
         return reply(Object.keys(TARGETS).join("  "));
       case "privacy":
         return reply(
-          "Files are processed in your browser. The site itself uses analytics and ads: see /legal/privacy",
+          "Files are processed in your browser. The site itself uses analytics and ads: see flagsdev privacy page.",
         );
       case "clear":
         return setLog(null);
