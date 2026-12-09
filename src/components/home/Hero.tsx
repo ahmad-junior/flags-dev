@@ -13,7 +13,7 @@ import { FaGithub } from "react-icons/fa";
 
 import { STATIC_PATHS } from "@/routes";
 import ExternalLinkModal from "@/components/modals/ExternalLinkModal";
-import FancyTerminalCard from "@/components/home/FancyTerminalCard";
+import FancyTerminalCard from "@/components/home/terminal/FancyTerminalCard";
 
 const features = [
   {

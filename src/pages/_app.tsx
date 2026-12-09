@@ -10,6 +10,7 @@ import Navigation from "@/components/navigation/Navigation";
 import ServiceWorkerRegistration from "@/components/PWA/ServiceWorkerRegistration";
 
 import Footer from "@/components/layout/Footer";
+import TerminalLauncher from "@/components/home/terminal/TerminalLauncher";
 
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -51,6 +52,7 @@ export default function MyApp({ Component, pageProps }: AppPropsWithLayout) {
         expand={false}
       />
       <Footer />
+      <TerminalLauncher />
     </>
   );
 }
