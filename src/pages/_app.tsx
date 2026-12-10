@@ -11,6 +11,7 @@ import ServiceWorkerRegistration from "@/components/PWA/ServiceWorkerRegistratio
 
 import Footer from "@/components/layout/Footer";
 import TerminalLauncher from "@/components/home/terminal/TerminalLauncher";
+import { TerminalEffectsProvider } from "@/components/home/terminal/TerminalEffectsContext";
 
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -38,21 +39,23 @@ export default function MyApp({ Component, pageProps }: AppPropsWithLayout) {
       />
       <Analytics />
       <SpeedInsights />
-      <Navigation />
-      <main className="min-h-screen flex flex-col">
-        {getLayout(<Component {...pageProps} />)}
-      </main>
+      <TerminalEffectsProvider>
+        <Navigation />
+        <main className="min-h-screen flex flex-col">
+          {getLayout(<Component {...pageProps} />)}
+        </main>
 
-      <Toaster
-        position="top-right"
-        richColors
-        closeButton
-        duration={4000}
-        visibleToasts={4}
-        expand={false}
-      />
-      <Footer />
-      <TerminalLauncher />
+        <Toaster
+          position="top-right"
+          richColors
+          closeButton
+          duration={4000}
+          visibleToasts={4}
+          expand={false}
+        />
+        <Footer />
+        <TerminalLauncher />
+      </TerminalEffectsProvider>
     </>
   );
 }
