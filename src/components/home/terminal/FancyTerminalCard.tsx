@@ -4,13 +4,12 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ChangeEvent,
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { ArrowUpRight, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, LockKeyhole } from "lucide-react";
 
 import { tools } from "@/constants/tools";
 import {
@@ -19,6 +18,8 @@ import {
   PUBLIC_PATHS,
 } from "@/routes";
 import ExternalLinkModal from "@/components/modals/ExternalLinkModal";
+import { useTerminalEffects } from "@/components/home/terminal/TerminalEffectsContext";
+import TerminalSettings from "@/components/home/terminal/TerminalSettings";
 
 const PHRASES = [
   "Your files stay on your device.",
@@ -60,57 +61,56 @@ const COMMANDS = ["help", "ls", "open", "privacy", "clear"];
 const MONO =
   "[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation_Mono',monospace]";
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(REDUCED_MOTION);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
-}
-
 function TypingLine() {
-  const reduced = useReducedMotion();
+  const { effects } = useTerminalEffects();
+
   const [{ index, length, deleting }, setState] = useState({
     index: 0,
     length: 0,
     deleting: false,
   });
+
   const phrase = PHRASES[index];
 
   useEffect(() => {
-    if (reduced) return;
+    if (!effects.typing) return;
+
     const full = !deleting && length === phrase.length;
     const delay = full ? 1800 : deleting ? 28 : 55;
 
     const timer = window.setTimeout(() => {
       setState((s) => {
         if (full) return { ...s, deleting: true };
-        if (s.deleting && s.length === 0)
+
+        if (s.deleting && s.length === 0) {
           return {
             index: (s.index + 1) % PHRASES.length,
             length: 0,
             deleting: false,
           };
-        return { ...s, length: s.length + (s.deleting ? -1 : 1) };
+        }
+
+        return {
+          ...s,
+          length: s.length + (s.deleting ? -1 : 1),
+        };
       });
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [reduced, length, deleting, phrase]);
+  }, [effects.typing, length, deleting, phrase]);
 
   return (
     <p className="min-h-[3.25rem] text-base font-semibold leading-relaxed text-white sm:text-lg">
       <span className="sr-only">{PHRASES.join(" ")}</span>
+
       <span aria-hidden="true">
         <span className="mr-2 text-emerald-400">&gt;</span>
-        {reduced ? PHRASES[0] : phrase.slice(0, length)}
-        <span className="ml-0.5 inline-block h-[1.1em] w-2 translate-y-1 bg-emerald-400 motion-safe:animate-pulse" />
+
+        {effects.typing ? phrase.slice(0, length) : PHRASES[0]}
+        {effects.cursor && (
+          <span className="ml-0.5 inline-block h-[1.1em] w-2 translate-y-1 bg-emerald-400 animate-pulse" />
+        )}
       </span>
     </p>
   );
@@ -118,31 +118,41 @@ function TypingLine() {
 
 function MatrixRain() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const reduced = useReducedMotion();
+  const { effects } = useTerminalEffects();
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || reduced) return;
+
+    if (!canvas || !ctx) return;
+
+    if (!effects.matrixRain) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
 
     const size = 14;
     const chars = "01<>[]{}/$#&*+=";
+
     let drops: number[] = [];
     let visible = true;
 
     const resize = new ResizeObserver(() => {
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
+
       drops = Array.from(
         { length: Math.ceil(canvas.width / size) },
         () => Math.random() * -20,
       );
     });
+
     resize.observe(canvas);
 
     const view = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
     });
+
     view.observe(canvas);
 
     const timer = window.setInterval(() => {
@@ -151,6 +161,7 @@ function MatrixRain() {
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0,0,0,0.14)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = "#34d399";
       ctx.font = `${size}px monospace`;
@@ -161,6 +172,7 @@ function MatrixRain() {
           i * size,
           y * size,
         );
+
         drops[i] = y * size > canvas.height && Math.random() > 0.97 ? 0 : y + 1;
       });
     }, 80);
@@ -170,7 +182,7 @@ function MatrixRain() {
       resize.disconnect();
       view.disconnect();
     };
-  }, [reduced]);
+  }, [effects.matrixRain]);
 
   return (
     <canvas
@@ -304,10 +316,8 @@ export default function FancyTerminalCard({ showCredit = true }) {
         <span className="truncate text-[11px] text-slate-400">
           guest@flagsdev: ~
         </span>
-        <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400">
-          <ShieldCheck size={12} aria-hidden="true" />
-          LOCAL
-        </span>
+
+        <TerminalSettings />
       </div>
 
       <div className="relative border-b border-white/10 px-4 py-6 sm:px-6">
