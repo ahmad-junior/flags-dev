@@ -5,14 +5,15 @@ import SEO from "@/components/SEO";
 import AdsenseAd from "@/components/adds/AdsenseAd";
 
 import CompressPDFTool from "@/features/pdf/components/compress/CompressPdf";
+import PdfToolInfo from "@/features/pdf/components/shared/PdfToolInfo";
 import { CANONICAL_PATHS, PUBLIC_PATHS } from "@/routes";
 
 export default function Page() {
   return (
     <>
       <SEO
-        title="Compress PDF Online Free - Reduce PDF Size | FlagsDev"
-        description="Compress PDF files online for free directly in your browser. Reduce PDF file size while keeping your documents usable with privacy-first local processing."
+        title="Compress PDF Online Free, No Upload | FlagsDev"
+        description="Reduce PDF file size free in your browser. No upload, no sign-up. Pick a compression level and download your smaller PDF. Best for scanned files."
         keywords="Compress PDF, Compress PDF online, Reduce PDF size, Compress PDF files, PDF compressor, PDF size reducer, Reduce PDF file size, Free PDF compressor, Online PDF compressor, Private PDF compressor, FlagsDev, Flags Dev PDF tools"
         canonical={CANONICAL_PATHS.pdfCompress}
       />
@@ -47,6 +48,8 @@ export default function Page() {
         </section>
 
         <CompressPDFTool />
+
+        <PdfToolInfo tool="compress" />
       </div>
 
       <div className="mt-8">
