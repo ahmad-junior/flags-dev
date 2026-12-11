@@ -20,27 +20,25 @@ type FaqProps = {
 
 export default function Faq({ items, title, subtitle }: FaqProps) {
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-4xl mt-20">
       {(title || subtitle) && (
-        <header className="mb-8 text-center sm:mb-10">
+        <header className="mb-8 sm:mb-10">
           <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/80 px-3 py-1.5 text-xs font-semibold tracking-wide text-indigo-700 shadow-sm">
             <MessageCircleQuestion aria-hidden="true" className="h-3.5 w-3.5" />
             FREQUENTLY ASKED QUESTIONS
           </span>
 
           {title && (
-            <h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            <h2 className="mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               {title}
             </h2>
           )}
 
           {subtitle && (
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
               {subtitle}
             </p>
           )}
-
-          <div className="mx-auto mt-6 h-1 w-12 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500" />
         </header>
       )}
 

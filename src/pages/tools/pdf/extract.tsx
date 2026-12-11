@@ -5,6 +5,7 @@ import SEO from "@/components/SEO";
 import AdsenseAd from "@/components/adds/AdsenseAd";
 
 import ExtractPDFTool from "@/features/pdf/components/extract/ExtractPdf";
+import PdfToolInfo from "@/features/pdf/components/shared/PdfToolInfo";
 import { CANONICAL_PATHS, PUBLIC_PATHS } from "@/routes";
 
 export default function Page() {
@@ -47,6 +48,8 @@ export default function Page() {
         </section>
 
         <ExtractPDFTool />
+
+        <PdfToolInfo tool="extract" />
       </div>
 
       <div className="mt-8">
