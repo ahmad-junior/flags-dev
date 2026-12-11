@@ -11,6 +11,8 @@ type SEOProps = {
   canonical?: string;
 };
 
+const SITE_NAME = "FlagsDev";
+
 const DEFAULTS = {
   title: "FlagsDev | Privacy-First Browser Tools",
   description:
@@ -18,87 +20,92 @@ const DEFAULTS = {
   keywords:
     "FlagsDev, PDF Tools, Image Tools, Browser Tools, Open Source, Privacy, Image to PDF, Merge PDF, Split PDF, Compress PDF",
   image: "/og-image.png",
-  url: SITE_URL,
+};
+
+const BLOCK_INDEXING = process.env.NEXT_PUBLIC_NOINDEX === "true";
+
+const toAbsoluteUrl = (path: string) => new URL(path, SITE_URL).href;
+
+const formatTitle = (title?: string) => {
+  if (!title) return DEFAULTS.title;
+  return title.trim().endsWith(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 };
 
 export default function SEO({
   title,
-  description,
-  keywords,
-  image,
+  description = DEFAULTS.description,
+  keywords = DEFAULTS.keywords,
+  image = DEFAULTS.image,
   url,
   noIndex = false,
   canonical,
 }: SEOProps) {
-  const seo = {
-    title: title ? `${title} | FlagsDev` : DEFAULTS.title,
-    description: description ?? DEFAULTS.description,
-    keywords: keywords ?? DEFAULTS.keywords,
-    image: image ?? DEFAULTS.image,
-    url: url ?? DEFAULTS.url,
-  };
-
-  const canonicalUrl = canonical
-    ? new URL(canonical, SITE_URL).href
-    : undefined;
+  const pageTitle = formatTitle(title);
+  const imageUrl = toAbsoluteUrl(image);
+  const canonicalUrl = canonical ? toAbsoluteUrl(canonical) : undefined;
+  const pageUrl = canonicalUrl ?? toAbsoluteUrl(url ?? "/");
+  const hidden = noIndex || BLOCK_INDEXING;
 
   return (
     <Head>
-      <title>{seo.title}</title>
-
-      {/* No Index in Staging only */}
-      {process.env.NEXT_PUBLIC_NOINDEX === "true" && (
-        <meta name="robots" content="noindex, nofollow" />
+      <title>{pageTitle}</title>
+      <meta key="description" name="description" content={description} />
+      <meta key="keywords" name="keywords" content={keywords} />
+      <meta
+        key="robots"
+        name="robots"
+        content={
+          hidden
+            ? "noindex, nofollow"
+            : "index, follow, max-image-preview:large, max-snippet:-1"
+        }
+      />
+      {!hidden && canonicalUrl && (
+        <link key="canonical" rel="canonical" href={canonicalUrl} />
       )}
 
       <meta
+        key="google-site-verification"
         name="google-site-verification"
         content="YmqCYrtofhpXCz3qOg6LE7ucjfL-0QHrQ7FwTV5Rzlw"
       />
-
-      <meta name="description" content={seo.description} />
-
-      <meta name="keywords" content={seo.keywords} />
-
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-      <meta name="theme-color" content="#0f172a" />
-
-      {/* Robots */}
       <meta
-        name="robots"
-        content={noIndex ? "noindex,nofollow" : "index,follow"}
+        key="viewport"
+        name="viewport"
+        content="width=device-width, initial-scale=1"
       />
+      <meta key="theme-color" name="theme-color" content="#0f172a" />
 
-      {/* Open Graph */}
-      <meta property="og:type" content="website" />
+      <meta key="og:type" property="og:type" content="website" />
+      <meta key="og:site_name" property="og:site_name" content={SITE_NAME} />
+      <meta key="og:title" property="og:title" content={pageTitle} />
+      <meta
+        key="og:description"
+        property="og:description"
+        content={description}
+      />
+      <meta key="og:url" property="og:url" content={pageUrl} />
+      <meta key="og:image" property="og:image" content={imageUrl} />
 
-      <meta property="og:title" content={seo.title} />
+      <meta
+        key="twitter:card"
+        name="twitter:card"
+        content="summary_large_image"
+      />
+      <meta key="twitter:title" name="twitter:title" content={pageTitle} />
+      <meta
+        key="twitter:description"
+        name="twitter:description"
+        content={description}
+      />
+      <meta key="twitter:image" name="twitter:image" content={imageUrl} />
 
-      <meta property="og:description" content={seo.description} />
-
-      <meta property="og:image" content={seo.image} />
-
-      <meta property="og:url" content={canonicalUrl ?? seo.url} />
-
-      <meta property="og:site_name" content="FlagsDev" />
-
-      {/* Twitter */}
-      <meta name="twitter:card" content="summary_large_image" />
-
-      <meta name="twitter:title" content={seo.title} />
-
-      <meta name="twitter:description" content={seo.description} />
-
-      <meta name="twitter:image" content={seo.image} />
-
-      {/* Icons */}
-      <link rel="icon" href="/favicon.ico" />
-
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
-      {/* Canonical */}
-      {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+      <link key="icon" rel="icon" href="/favicon.ico" />
+      <link
+        key="apple-touch-icon"
+        rel="apple-touch-icon"
+        href="/apple-touch-icon.png"
+      />
     </Head>
   );
 }
