@@ -3,6 +3,7 @@ import { ToolDefinition } from "@/components/tool-layout/types";
 import ToolHero from "@/components/tool-layout/ToolHero";
 import ToolSection from "@/components/tool-layout/ToolSection";
 import ToolDevelopers from "@/components/tool-layout/ToolDevelopers";
+import Faq from "@/components/Faq";
 
 interface ToolLayoutProps {
   tool: ToolDefinition;
@@ -35,18 +36,7 @@ export default function ToolLayout({ tool, children }: ToolLayoutProps) {
 
       {tool.faqs && (
         <ToolSection title="Frequently Asked Questions">
-          <div className="space-y-5">
-            {tool.faqs.map((faq) => (
-              <div
-                key={faq.question}
-                className="border-b bg-white p-6 border-blue-500"
-              >
-                <h3 className="font-semibold">{faq.question}</h3>
-
-                <p className="mt-2 text-slate-600">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
+          <Faq items={tool.faqs} />
         </ToolSection>
       )}
 
