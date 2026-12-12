@@ -32,6 +32,7 @@ export interface ToolTab {
 export interface ToolDefinition {
   slug: string;
   title: string;
+  heading?: string;
   description: string;
   category: string;
   icon: ComponentType<{ className?: string }>;
