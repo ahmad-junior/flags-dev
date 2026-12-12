@@ -78,7 +78,6 @@ export default function Page() {
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Press "/" anywhere to focus the search bar
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -104,7 +103,6 @@ export default function Page() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Precalculate category counts once
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: pdfToolTabs.length };
     for (const tool of pdfToolTabs) {
@@ -113,7 +111,6 @@ export default function Page() {
     return counts;
   }, []);
 
-  // Filter by both category and search query
   const filteredTools = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -144,7 +141,7 @@ export default function Page() {
   return (
     <>
       <SEO
-        title="Free PDF Tools Online – No Upload, No Sign-Up"
+        title="Free PDF Tools Online - No Upload, No Sign-Up"
         description="Merge, split, compress, rotate, protect and convert PDFs free in your browser. Open-source tools, no sign-up, and your files are never uploaded."
         keywords="PDF tools, Free PDF tools, Merge PDF, Split PDF, Compress PDF, Rotate PDF, Extract PDF pages, Protect PDF, Unlock PDF, PDF converter, Browser PDF tools, FlagsDev"
         canonical={CANONICAL_PATHS.pdfTool}
@@ -160,7 +157,6 @@ export default function Page() {
 
       <ToolLayout tool={pdfTools}>
         <div className="relative overflow-hidden py-4 sm:py-6">
-          {/* Ambient Mesh Gradient & Subtle Grid */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"
@@ -174,10 +170,8 @@ export default function Page() {
             className="pointer-events-none absolute right-0 top-1/3 -z-10 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl"
           />
 
-          {/* Interactive Control Dock: Search + Category Filter Bar */}
           <div className="mb-8 rounded-2xl border border-slate-200/80 bg-white/80 p-3 shadow-sm backdrop-blur-xl sm:p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              {/* Search */}
               <div className="relative order-first lg:order-last lg:w-72">
                 <Search
                   aria-hidden="true"
@@ -204,7 +198,6 @@ export default function Page() {
                 )}
               </div>
 
-              {/* Category Segmented Pills */}
               <div
                 className="flex flex-wrap items-center gap-1.5"
                 role="group"
@@ -250,7 +243,6 @@ export default function Page() {
             </div>
           </div>
 
-          {/* Active Results Status Bar */}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-indigo-600" />
@@ -289,7 +281,6 @@ export default function Page() {
             </div>
           </div>
 
-          {/* Filtered Tools Grid or Empty State */}
           {filteredTools.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredTools.map((tool) => (
@@ -322,7 +313,6 @@ export default function Page() {
             </div>
           )}
 
-          {/* Privacy Banner */}
           <div className="mt-4">
             <ToolPrivacyBanner />
           </div>
