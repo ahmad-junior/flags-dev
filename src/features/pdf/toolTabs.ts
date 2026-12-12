@@ -14,10 +14,15 @@ import {
 import { ToolTab } from "@/components/tool-layout/types";
 import { PUBLIC_PATHS, PDF_TOOL_URLS } from "@/routes";
 
-export const pdfToolTabs: ToolTab[] = [
+export type PdfToolCategory = "Organize" | "Optimize" | "Security" | "Convert";
+
+export type PdfToolTab = ToolTab & { category: PdfToolCategory };
+
+export const pdfToolTabs: PdfToolTab[] = [
   {
     id: "merge",
-    label: "Merge",
+    category: "Organize",
+    label: "Merge PDF",
     description: "Combine multiple PDF files into one document.",
     href: PDF_TOOL_URLS.merge,
     icon: Combine,
@@ -28,7 +33,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "split",
-    label: "Split",
+    category: "Organize",
+    label: "Split PDF",
     description: "Split a PDF into separate files or selected pages.",
     href: PDF_TOOL_URLS.split,
     icon: Scissors,
@@ -39,7 +45,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "compress",
-    label: "Compress",
+    category: "Optimize",
+    label: "Compress PDF",
     description: "Reduce PDF file size while keeping your document usable.",
     href: PDF_TOOL_URLS.compress,
     icon: Minimize2,
@@ -50,7 +57,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "reorder",
-    label: "Reorder",
+    category: "Organize",
+    label: "Reorder PDF Pages",
     description: "Rearrange PDF pages into the order you need.",
     href: PDF_TOOL_URLS.reorder,
     icon: ArrowUpDown,
@@ -61,7 +69,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "rotate",
-    label: "Rotate",
+    category: "Organize",
+    label: "Rotate PDF",
     description: "Rotate individual pages or your entire PDF.",
     href: PDF_TOOL_URLS.rotate,
     icon: RotateCw,
@@ -72,7 +81,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "delete",
-    label: "Delete Pages",
+    category: "Organize",
+    label: "Delete PDF Pages",
     description: "Remove unwanted pages from a PDF document.",
     href: PDF_TOOL_URLS.deletePages,
     icon: Trash2,
@@ -83,7 +93,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "extract",
-    label: "Extract",
+    category: "Organize",
+    label: "Extract PDF Pages",
     description: "Extract selected pages from a PDF into a new file.",
     href: PDF_TOOL_URLS.extract,
     icon: FileOutput,
@@ -94,7 +105,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "protect",
-    label: "Protect",
+    category: "Security",
+    label: "Protect PDF",
     description: "Protect your PDF with a password and encryption.",
     href: PDF_TOOL_URLS.protect,
     icon: Lock,
@@ -105,7 +117,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "unlock",
-    label: "Unlock",
+    category: "Security",
+    label: "Unlock PDF",
     description: "Remove password protection from a PDF you can access.",
     href: PDF_TOOL_URLS.unlock,
     icon: LockOpen,
@@ -116,7 +129,8 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "pdf-to-image",
-    label: "PDF → Image",
+    category: "Convert",
+    label: "PDF to Image",
     description: "Convert PDF pages into high-quality images.",
     href: PDF_TOOL_URLS.pdfToImage,
     icon: FileImage,
@@ -127,8 +141,9 @@ export const pdfToolTabs: ToolTab[] = [
   },
   {
     id: "image-to-pdf",
-    label: "Image → PDF",
-    description: "Convert one or more images into a PDF document.",
+    category: "Convert",
+    label: "Image to PDF",
+    description: "Convert JPG and PNG images into a PDF document.",
     href: PDF_TOOL_URLS.imageToPdf,
     icon: Images,
     help: {

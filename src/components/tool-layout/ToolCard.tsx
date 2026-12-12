@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { useRouter } from "next/router";
 
 import { ToolTab } from "@/components/tool-layout/types";
 
@@ -9,38 +8,15 @@ interface ToolCardProps {
 }
 
 export default function ToolCard({ tool }: ToolCardProps) {
-  const router = useRouter();
   const Icon = tool.icon;
-
   const hasHref = Boolean(tool.href);
-
-  const handleCardClick = () => {
-    if (!hasHref) return;
-
-    router.push(tool.href);
-  };
-
-  const handleCardKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-
-    event.preventDefault();
-
-    if (!hasHref) return;
-
-    router.push(tool.href);
-  };
 
   return (
     <article
-      role={hasHref ? "link" : undefined}
-      tabIndex={hasHref ? 0 : -1}
-      aria-label={hasHref ? `Open ${tool.label}` : undefined}
-      onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
-      className={`group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-1 shadow-sm backdrop-blur-xl transition-all duration-300 ${
+      className={`group relative h-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-1 shadow-sm backdrop-blur-xl transition-all duration-300 ${
         hasHref
-          ? "cursor-pointer hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-2xl hover:shadow-indigo-500/10"
-          : "cursor-default"
+          ? "focus-within:ring-2 focus-within:ring-indigo-500 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-2xl hover:shadow-indigo-500/10"
+          : ""
       }`}
     >
       <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 to-purple-500/0 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
@@ -59,9 +35,18 @@ export default function ToolCard({ tool }: ToolCardProps) {
         </div>
 
         <div className="mt-6">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600">
-            {tool.label}
-          </h2>
+          <h3 className="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600">
+            {hasHref ? (
+              <Link
+                href={tool.href}
+                className="outline-none after:absolute after:inset-0"
+              >
+                {tool.label}
+              </Link>
+            ) : (
+              tool.label
+            )}
+          </h3>
 
           {tool.description && (
             <p className="mt-2.5 min-h-[48px] text-sm leading-relaxed text-slate-600">
@@ -72,14 +57,13 @@ export default function ToolCard({ tool }: ToolCardProps) {
 
         <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
           {hasHref ? (
-            <Link
-              href={tool.href}
-              onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 transition-colors hover:text-indigo-600"
+            <span
+              aria-hidden="true"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-indigo-600"
             >
               Launch tool
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
+            </span>
           ) : (
             <span className="text-sm font-semibold text-slate-400">
               Coming soon
@@ -89,9 +73,8 @@ export default function ToolCard({ tool }: ToolCardProps) {
           {tool.help?.href && (
             <Link
               href={tool.help.href}
-              onClick={(event) => event.stopPropagation()}
               title={tool.help.label}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100/80 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900"
+              className="relative z-10 inline-flex items-center gap-1.5 rounded-lg bg-slate-100/80 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900"
             >
               <BookOpen className="h-3 w-3" />
               Docs

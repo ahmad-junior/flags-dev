@@ -35,7 +35,9 @@ export default function ToolHero({ tool }: Props) {
         </div>
 
         <div>
-          <h1 className="mt-1 text-4xl font-bold">{tool.title}</h1>
+          <h1 className="mt-1 text-4xl font-bold">
+            {tool.heading ?? tool.title}
+          </h1>
           <span className="text-sm font-medium text-blue-600">
             {tool.category}
           </span>
