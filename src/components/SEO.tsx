@@ -9,6 +9,7 @@ type SEOProps = {
   url?: string;
   noIndex?: boolean;
   canonical?: string;
+  type?: "website" | "article";
 };
 
 const SITE_NAME = "FlagsDev";
@@ -39,6 +40,7 @@ export default function SEO({
   url,
   noIndex = false,
   canonical,
+  type = "website",
 }: SEOProps) {
   const pageTitle = formatTitle(title);
   const imageUrl = toAbsoluteUrl(image);
@@ -76,7 +78,7 @@ export default function SEO({
       />
       <meta key="theme-color" name="theme-color" content="#0f172a" />
 
-      <meta key="og:type" property="og:type" content="website" />
+      <meta key="og:type" property="og:type" content={type} />
       <meta key="og:site_name" property="og:site_name" content={SITE_NAME} />
       <meta key="og:title" property="og:title" content={pageTitle} />
       <meta
